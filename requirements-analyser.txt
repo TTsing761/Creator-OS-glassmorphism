@@ -1,0 +1,21 @@
+# Optional stack for the REAL analyzer (`analyzer=builtin`).
+# Without these the pipeline still runs, but every measurement is either empty
+# or synthetic (mock). Install with:
+#     .venv/Scripts/python.exe -m pip install -r requirements-analyser.txt -i https://mirrors.aliyun.com/pypi/simple/
+# and then fetch the binaries:
+#     .venv/Scripts/python.exe scripts/setup_tools.py
+
+# Frame-level measurement: colour / brightness / rule-of-thirds / palette
+opencv-python-headless>=4.10
+
+# Shot boundary detection (cuts, average shot length, rhythm curve)
+scenedetect>=0.6
+
+# Audio: tempo (BPM), RMS energy, silence ratio
+librosa>=1.0
+soundfile>=0.14
+
+# Speech-to-text for the content dimension. Heavy (pulls ctranslate2).
+# Model weights download on first use (~75MB for "tiny", ~500MB for "small").
+# Behind a slow network set:  set HF_ENDPOINT=https://hf-mirror.com
+faster-whisper>=1.1

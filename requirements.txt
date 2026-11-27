@@ -1,0 +1,20 @@
+# Core API + schema
+fastapi>=0.115,<1
+uvicorn[standard]>=0.34,<1
+pydantic>=2.10,<3
+python-multipart>=0.0.20
+
+# Numeric / clustering (distill layer)
+numpy>=2.0,<3
+scikit-learn>=1.6,<2
+scipy>=1.14,<2
+
+# Utils
+pyyaml>=6.0
+httpx>=0.28,<1
+
+# Optional: real analyzer backends (install only when needed)
+# faster-whisper>=1.1
+# opencv-python>=4.10
+# scenedetect>=0.6
+# pillow>=11.0

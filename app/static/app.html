@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creator OS · 创作者工作台</title>
+<link rel="stylesheet" href="/static/app.css?v=20261126a">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- dark inset sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-brand"><span class="sb-mark"><i></i><i></i></span></div>
+
+    <nav class="sb-nav" id="tabbar">
+      <button class="tab active" data-tab="dashboard" title="工作台">
+        <svg viewBox="0 0 20 20"><path d="M3 4.6h6v6H3zM11 4.6h6v6h-6zM3 12.4h6v3.2H3zM11 12.4h6v3.2h-6z"/></svg>
+        <span>工作台</span>
+      </button>
+      <button class="tab" data-tab="metrics" title="流量">
+        <svg viewBox="0 0 20 20"><path d="M3 15l4-5 3 3 3-6 4 4"/><path d="M3 17h14"/></svg>
+        <span>流量</span><i class="badge" id="tabBadgeMetrics">0</i>
+      </button>
+      <button class="tab" data-tab="videos" title="视频">
+        <svg viewBox="0 0 20 20"><rect x="3" y="4.6" width="14" height="10.8" rx="3"/><path d="M8.4 8l4.6 2-4.6 2z"/></svg>
+        <span>视频</span>
+      </button>
+      <button class="tab" data-tab="library" title="选题">
+        <svg viewBox="0 0 20 20"><path d="M10 3.2a5 5 0 0 0-3 9c.7.5 1 1.2 1 2v.6h4v-.6c0-.8.3-1.5 1-2a5 5 0 0 0-3-9z"/><path d="M8.5 16.4h3"/></svg>
+        <span>选题</span>
+      </button>
+      <button class="tab" data-tab="agent" title="Agent">
+        <svg viewBox="0 0 20 20"><path d="M10 2.8l1.6 4.3 4.4 1.5-4.4 1.6L10 14.6 8.4 10.2 4 8.6l4.4-1.5z"/><path d="M15.4 14l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z"/></svg>
+        <span>Agent</span>
+      </button>
+      <button class="tab" data-tab="settings" title="设置">
+        <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.4"/><path d="M10 3v1.8M10 15.2V17M3 10h1.8M15.2 10H17M5 5l1.3 1.3M13.7 13.7L15 15M5 15l1.3-1.3M13.7 6.3L15 5"/></svg>
+        <span>设置</span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <div class="sb-promo">
+        <strong>视频分析</strong>
+        <p>上传一条视频，拆解节奏、镜头与风格。</p>
+        <button class="sb-cta" id="sbAnalyze">开始分析</button>
+      </div>
+      <div class="sb-status"><span class="dot-live"></span><span id="sbEngine">本地引擎</span></div>
+    </div>
+  </aside>
+
+  <!-- canvas -->
+  <main class="canvas">
+    <header class="ws-head">
+      <div class="ws-title">
+        <h1 id="collectionTitle">创作者中心</h1>
+        <p id="collectionMeta">正在读取本地数据…</p>
+      </div>
+      <div class="ws-actions">
+        <div class="ws-search">
+          <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.4"/><path d="M10.4 10.4l3.1 3.1"/></svg>
+          <input id="searchInput" placeholder="搜索内容、标签…">
+        </div>
+        <button class="iconbtn" id="toolSeed" title="生成演示数据">
+          <svg viewBox="0 0 16 16"><path d="M8 2.5v11M2.5 8h11"/></svg>
+        </button>
+        <button class="btn primary" id="toolAdd">导入</button>
+      </div>
+    </header>
+
+    <div class="ws-filters hidden" id="filterBar">
+      <div class="seg-mini" id="topSegment">
+        <button class="seg active" data-seg="overview">概览<b id="segCount1">0</b></button>
+        <button class="seg" data-seg="detail">明细<b id="segCount2">0</b></button>
+        <button class="seg" data-seg="new">新增<b id="segCount3">0</b></button>
+        <button class="seg" data-seg="style">风格<b id="segCount4">0</b></button>
+      </div>
+      <div class="rail" id="catRail">
+        <button class="rail-item active" data-cat="all">全部 <em id="rcAll">0</em></button>
+        <button class="rail-item" data-cat="week">本周 <em id="rcWeek">0</em></button>
+        <button class="rail-item" data-cat="top">高互动 <em id="rcTop">0</em></button>
+        <button class="rail-item" data-cat="抖音">抖音 <em id="rcDy">0</em></button>
+        <button class="rail-item" data-cat="小红书">小红书 <em id="rcXhs">0</em></button>
+        <button class="rail-item" data-cat="B站">哔哩哔哩 <em id="rcBili">0</em></button>
+        <button class="rail-item" data-cat="爆款">爆款 <em id="rcHot">0</em></button>
+        <button class="rail-item" data-cat="analyzed">已分析 <em id="rcAna">0</em></button>
+        <button class="rail-item add" id="railAdd" title="导入">+</button>
+      </div>
+      <div class="stat-row" id="statRow"></div>
+    </div>
+
+    <div class="chips hidden" id="chips">
+      <button class="chip active" data-chip="all">全部</button>
+      <button class="chip" data-chip="using">在用</button>
+      <button class="chip" data-chip="week">本周</button>
+      <button class="chip" data-chip="story">有故事</button>
+      <button class="chip" data-chip="none">未拍摄</button>
+      <button class="chip add" id="chipAdd">+ 新视图</button>
+    </div>
+
+    <div class="stage" id="cardGrid"></div>
+
+    <div class="empty-state hidden" id="emptyState">
+      <h3>这里还空着</h3>
+      <p>点「演示数据」先看效果，或导入你自己的内容清单。</p>
+    </div>
+
+    <button class="hidden" id="toolFilter"></button>
+    <button class="hidden" id="toolSort"></button>
+    <button class="hidden" id="toolBackup"></button>
+  </main>
+
+  <aside class="drawer hidden" id="drawer">
+    <div class="drawer-head"><strong id="drawerTitle">内容详情</strong><button id="drawerClose" aria-label="关闭">×</button></div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="/static/app.js?v=20261126a"></script>
+</body>
+</html>

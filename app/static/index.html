@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReelDistill · 视频风格蒸馏</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">RD</div>
+      <div><div class="brand-name">ReelDistill</div><div class="brand-sub">视频风格蒸馏器</div></div>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" data-view="videos">视频库</button>
+      <button class="nav-item" data-view="libraries">热门选题库</button>
+      <button class="nav-item" data-view="collections">系列与工作流</button>
+      <button class="nav-item" data-view="catalog">特征字典</button>
+      <button class="nav-item" data-view="settings">模型接口</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="status-dot"></div><span id="engineStatus">正在检测引擎…</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><h1 id="pageTitle">视频库</h1><p id="pageSub">上传视频，提取选题、结构、风格与叙事特征</p></div>
+      <button class="btn primary" id="seedBtn">生成演示数据</button>
+    </header>
+
+    <section id="view-videos" class="view">
+      <div class="card upload-card">
+        <form id="uploadForm" class="upload-form">
+          <div class="drop-zone" id="dropZone">
+            <div class="drop-icon">↑</div>
+            <div>拖放视频到这里，或<span class="link-like">点击选择文件</span></div>
+            <div class="drop-hint">支持 MP4 / MOV / WebM · 单个分析器后端可切换</div>
+            <input type="file" id="fileInput" name="file" accept="video/*" hidden>
+          </div>
+          <div class="form-row">
+            <label>创作者
+              <input name="creator" id="creatorInput" placeholder="例如：小明同学" value="demo_creator">
+            </label>
+            <label>分析器
+              <select name="analyzer" id="analyzerSelect">
+                <option value="mock">mock（无需依赖，立即可用）</option>
+                <option value="builtin">builtin（ffmpeg + OpenCV + Whisper）</option>
+                <option value="reverse-video">reverse-video（导入拆解结果）</option>
+                <option value="openvideo">openvideo（导入抖音拆解结果）</option>
+              </select>
+            </label>
+            <button type="submit" class="btn primary" id="uploadBtn">上传并分析</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="jobPanel" class="card job-panel hidden">
+        <div class="card-head"><h3>任务进度</h3><span class="badge" id="jobBadge">running</span></div>
+        <div class="progress"><div class="progress-bar" id="jobBar"></div></div>
+        <p class="muted" id="jobText">排队中…</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>已分析视频</h3><span class="count-pill" id="videoCount">0</span></div>
+        <div id="videoList" class="video-grid"></div>
+      </div>
+
+      <div id="detailPanel" class="card hidden"></div>
+    </section>
+
+    <section id="view-libraries" class="view hidden">
+      <div class="card">
+        <div class="card-head"><h3>热门选题库</h3><span class="muted">导入外部内容元数据，AI 拆解选题策略</span></div>
+        <p class="muted">用 MediaCrawler / CreatorHub 导出的数据，或手动粘贴内容列表。系统只做分析与归纳，不访问任何平台。</p>
+        <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+          <button class="btn primary" id="openLibraryBtn">打开选题库看板 →</button>
+          <button class="btn" id="seedLibraryBtn">加载演示选题库</button>
+        </div>
+        <div id="libraryList" style="margin-top:16px"></div>
+      </div>
+    </section>
+
+    <section id="view-collections" class="view hidden">
+      <div class="card">
+        <div class="card-head"><h3>创建一个系列</h3></div>
+        <form id="collectionForm" class="form-row">
+          <label>系列名称<input id="colName" placeholder="例如：小明同学 · 知识科普"></label>
+          <label>创作者<input id="colCreator" placeholder="用于蒸馏署名"></label>
+          <button class="btn primary" type="submit">创建</button>
+        </form>
+      </div>
+      <div id="collectionList"></div>
+    </section>
+
+    <section id="view-catalog" class="view hidden">
+      <div class="card"><div class="card-head"><h3>蒸馏特征字典</h3><span class="muted">共 <span id="catalogCount">0</span> 个维度</span></div>
+        <div id="catalogTable" class="catalog"></div>
+      </div>
+    </section>
+
+    <section id="view-settings" class="view hidden">
+      <div class="card">
+        <div class="card-head"><h3>大模型接口</h3><span class="badge" id="llmStatus">检测中</span></div>
+        <p class="muted" style="margin-bottom:16px">标准 OpenAI 兼容协议。云端填 API 地址与密钥；本地 Ollama 填 <code>http://127.0.0.1:11434/v1</code>、LM Studio 填 <code>http://127.0.0.1:1234/v1</code>，密钥可留空。</p>
+        <form id="llmForm" class="form-row">
+          <label style="flex-basis:100%">API Base URL<input id="llmBase" placeholder="https://api.deepseek.com/v1 或 http://127.0.0.1:11434/v1"></label>
+          <label style="flex-basis:100%">API Key（本地模型可留空）<input id="llmKey" type="password" placeholder="sk-..."></label>
+          <label>模型名<input id="llmModel" placeholder="deepseek-chat / deepseek-r1:7b"></label>
+          <label style="max-width:120px">超时（秒）<input id="llmTimeout" type="number" value="120"></label>
+        </form>
+        <div style="margin-top:16px;display:flex;gap:8px">
+          <button class="btn primary" id="llmSave">保存接口</button>
+          <button class="btn" id="llmTest">测试连接</button>
+        </div>
+        <pre class="report-pre" id="llmTestResult" style="margin-top:14px;display:none"></pre>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

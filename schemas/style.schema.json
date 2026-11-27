@@ -1,0 +1,1139 @@
+{
+  "$defs": {
+    "AnalyzerMeta": {
+      "properties": {
+        "analyzer": {
+          "default": "unknown",
+          "title": "Analyzer",
+          "type": "string"
+        },
+        "analyzer_version": {
+          "default": "",
+          "title": "Analyzer Version",
+          "type": "string"
+        },
+        "generated_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generated At"
+        },
+        "model_notes": {
+          "default": "",
+          "title": "Model Notes",
+          "type": "string"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "confidence_summary": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Confidence Summary",
+          "type": "object"
+        }
+      },
+      "title": "AnalyzerMeta",
+      "type": "object"
+    },
+    "AudioStyle": {
+      "properties": {
+        "voice": {
+          "$ref": "#/$defs/VoiceStats"
+        },
+        "music": {
+          "$ref": "#/$defs/MusicStats"
+        },
+        "sfx": {
+          "$ref": "#/$defs/SfxStats"
+        },
+        "silence_ratio": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Silence Ratio"
+        },
+        "confidence": {
+          "default": "unknown",
+          "enum": [
+            "measured",
+            "heard",
+            "seen",
+            "inferred",
+            "unknown"
+          ],
+          "title": "Confidence",
+          "type": "string"
+        }
+      },
+      "title": "AudioStyle",
+      "type": "object"
+    },
+    "CameraStats": {
+      "properties": {
+        "shot_scales": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Shot Scales",
+          "type": "object"
+        },
+        "movements": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Movements",
+          "type": "object"
+        },
+        "push_in_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Push In Count"
+        },
+        "zoom_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Zoom Count"
+        },
+        "handheld_ratio": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Handheld Ratio"
+        }
+      },
+      "title": "CameraStats",
+      "type": "object"
+    },
+    "CaptionStyle": {
+      "properties": {
+        "has_captions": {
+          "default": false,
+          "title": "Has Captions",
+          "type": "boolean"
+        },
+        "position": {
+          "default": "",
+          "title": "Position",
+          "type": "string"
+        },
+        "font_style_guess": {
+          "default": "",
+          "title": "Font Style Guess",
+          "type": "string"
+        },
+        "font_color": {
+          "default": "",
+          "title": "Font Color",
+          "type": "string"
+        },
+        "background_style": {
+          "default": "",
+          "title": "Background Style",
+          "type": "string"
+        },
+        "words_per_caption_mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Words Per Caption Mean"
+        },
+        "avg_hold_sec": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Avg Hold Sec"
+        },
+        "emphasis_style": {
+          "default": "",
+          "title": "Emphasis Style",
+          "type": "string"
+        },
+        "language": {
+          "default": "",
+          "title": "Language",
+          "type": "string"
+        },
+        "confidence": {
+          "default": "unknown",
+          "enum": [
+            "measured",
+            "heard",
+            "seen",
+            "inferred",
+            "unknown"
+          ],
+          "title": "Confidence",
+          "type": "string"
+        }
+      },
+      "title": "CaptionStyle",
+      "type": "object"
+    },
+    "ColorStats": {
+      "properties": {
+        "palette_hex": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Palette Hex",
+          "type": "array"
+        },
+        "dominant_temperature": {
+          "default": "",
+          "title": "Dominant Temperature",
+          "type": "string"
+        },
+        "brightness_mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Brightness Mean"
+        },
+        "contrast": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Contrast"
+        },
+        "saturation_mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Saturation Mean"
+        },
+        "grade_name": {
+          "default": "",
+          "title": "Grade Name",
+          "type": "string"
+        },
+        "light_vs_dark": {
+          "default": "",
+          "title": "Light Vs Dark",
+          "type": "string"
+        }
+      },
+      "title": "ColorStats",
+      "type": "object"
+    },
+    "CompositionStats": {
+      "properties": {
+        "rule_of_thirds_ratio": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rule Of Thirds Ratio"
+        },
+        "face_onscreen_ratio": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Face Onscreen Ratio"
+        },
+        "face_avg_size_ratio": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Face Avg Size Ratio"
+        },
+        "face_position": {
+          "default": "",
+          "title": "Face Position",
+          "type": "string"
+        },
+        "subject_count_mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subject Count Mean"
+        }
+      },
+      "title": "CompositionStats",
+      "type": "object"
+    },
+    "ContentProfile": {
+      "description": "选题与内容结构。",
+      "properties": {
+        "topic": {
+          "default": "",
+          "title": "Topic",
+          "type": "string"
+        },
+        "subtopic": {
+          "default": "",
+          "title": "Subtopic",
+          "type": "string"
+        },
+        "core_message": {
+          "default": "",
+          "title": "Core Message",
+          "type": "string"
+        },
+        "content_category": {
+          "default": "",
+          "title": "Content Category",
+          "type": "string"
+        },
+        "target_audience": {
+          "default": "",
+          "title": "Target Audience",
+          "type": "string"
+        },
+        "keywords": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Keywords",
+          "type": "array"
+        },
+        "key_points": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Key Points",
+          "type": "array"
+        },
+        "structure": {
+          "items": {
+            "$ref": "#/$defs/TimedSpan"
+          },
+          "title": "Structure",
+          "type": "array"
+        },
+        "hook": {
+          "default": "",
+          "title": "Hook",
+          "type": "string"
+        },
+        "hook_words": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Hook Words",
+          "type": "array"
+        },
+        "cta": {
+          "default": "",
+          "title": "Cta",
+          "type": "string"
+        },
+        "transcript_excerpt": {
+          "default": "",
+          "title": "Transcript Excerpt",
+          "type": "string"
+        },
+        "topic_confidence": {
+          "default": "inferred",
+          "enum": [
+            "measured",
+            "heard",
+            "seen",
+            "inferred",
+            "unknown"
+          ],
+          "title": "Topic Confidence",
+          "type": "string"
+        }
+      },
+      "title": "ContentProfile",
+      "type": "object"
+    },
+    "CutStats": {
+      "properties": {
+        "total_cuts": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total Cuts"
+        },
+        "cuts_per_minute": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cuts Per Minute"
+        },
+        "cut_types": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Cut Types",
+          "type": "object"
+        },
+        "avg_shot_length_sec": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Avg Shot Length Sec"
+        },
+        "median_shot_length_sec": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Median Shot Length Sec"
+        },
+        "shortest_shot_sec": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shortest Shot Sec"
+        },
+        "longest_shot_sec": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Longest Shot Sec"
+        }
+      },
+      "title": "CutStats",
+      "type": "object"
+    },
+    "EditingStyle": {
+      "properties": {
+        "cuts": {
+          "$ref": "#/$defs/CutStats"
+        },
+        "pacing": {
+          "$ref": "#/$defs/PacingStats"
+        },
+        "transitions": {
+          "$ref": "#/$defs/TransitionStats"
+        },
+        "confidence": {
+          "default": "unknown",
+          "enum": [
+            "measured",
+            "heard",
+            "seen",
+            "inferred",
+            "unknown"
+          ],
+          "title": "Confidence",
+          "type": "string"
+        }
+      },
+      "title": "EditingStyle",
+      "type": "object"
+    },
+    "Evidence": {
+      "description": "每个结论的证据出处，避免 LLM 幻觉变成确定性断言。",
+      "properties": {
+        "claims": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Claims",
+          "type": "array"
+        },
+        "keyframe_paths": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Keyframe Paths",
+          "type": "array"
+        },
+        "timing_map_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timing Map Path"
+        }
+      },
+      "title": "Evidence",
+      "type": "object"
+    },
+    "MusicStats": {
+      "properties": {
+        "has_music": {
+          "default": false,
+          "title": "Has Music",
+          "type": "boolean"
+        },
+        "bpm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bpm"
+        },
+        "genre": {
+          "default": "",
+          "title": "Genre",
+          "type": "string"
+        },
+        "mood": {
+          "default": "",
+          "title": "Mood",
+          "type": "string"
+        },
+        "instruments": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Instruments",
+          "type": "array"
+        },
+        "bed_loudness_lufs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bed Loudness Lufs"
+        },
+        "music_start_sec": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Music Start Sec"
+        },
+        "cue_timings": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Cue Timings",
+          "type": "array"
+        }
+      },
+      "title": "MusicStats",
+      "type": "object"
+    },
+    "NarrativeStyle": {
+      "properties": {
+        "tone": {
+          "default": "",
+          "title": "Tone",
+          "type": "string"
+        },
+        "tone_words": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tone Words",
+          "type": "array"
+        },
+        "emotion_curve": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Emotion Curve",
+          "type": "array"
+        },
+        "emotion_labels": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Emotion Labels",
+          "type": "array"
+        },
+        "storytelling_pattern": {
+          "default": "",
+          "title": "Storytelling Pattern",
+          "type": "string"
+        },
+        "sentence_style": {
+          "default": "",
+          "title": "Sentence Style",
+          "type": "string"
+        },
+        "persona": {
+          "default": "",
+          "title": "Persona",
+          "type": "string"
+        },
+        "confidence": {
+          "default": "inferred",
+          "enum": [
+            "measured",
+            "heard",
+            "seen",
+            "inferred",
+            "unknown"
+          ],
+          "title": "Confidence",
+          "type": "string"
+        }
+      },
+      "title": "NarrativeStyle",
+      "type": "object"
+    },
+    "PacingStats": {
+      "description": "节奏曲线：把视频等分成 N 段，记录每段剪辑密度。",
+      "properties": {
+        "curve": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Curve",
+          "type": "array"
+        },
+        "curve_labels": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Curve Labels",
+          "type": "array"
+        },
+        "opening_cuts_per_min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Opening Cuts Per Min"
+        },
+        "middle_cuts_per_min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Middle Cuts Per Min"
+        },
+        "ending_cuts_per_min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ending Cuts Per Min"
+        },
+        "cut_on_beat_ratio": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cut On Beat Ratio"
+        }
+      },
+      "title": "PacingStats",
+      "type": "object"
+    },
+    "SfxStats": {
+      "properties": {
+        "sfx_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sfx Count"
+        },
+        "sfx_types": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sfx Types",
+          "type": "array"
+        },
+        "sfx_positions": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Sfx Positions",
+          "type": "array"
+        }
+      },
+      "title": "SfxStats",
+      "type": "object"
+    },
+    "TimedSpan": {
+      "properties": {
+        "start": {
+          "title": "Start",
+          "type": "number"
+        },
+        "end": {
+          "title": "End",
+          "type": "number"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "confidence": {
+          "default": "inferred",
+          "enum": [
+            "measured",
+            "heard",
+            "seen",
+            "inferred",
+            "unknown"
+          ],
+          "title": "Confidence",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "label"
+      ],
+      "title": "TimedSpan",
+      "type": "object"
+    },
+    "TransitionStats": {
+      "properties": {
+        "types": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Types",
+          "type": "object"
+        },
+        "dominant": {
+          "default": "",
+          "title": "Dominant",
+          "type": "string"
+        }
+      },
+      "title": "TransitionStats",
+      "type": "object"
+    },
+    "VideoIdentity": {
+      "properties": {
+        "video_id": {
+          "title": "Video Id",
+          "type": "string"
+        },
+        "filename": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Filename"
+        },
+        "source_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Url"
+        },
+        "creator": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Creator"
+        },
+        "duration_sec": {
+          "default": 0.0,
+          "title": "Duration Sec",
+          "type": "number"
+        },
+        "resolution": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resolution"
+        },
+        "fps": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fps"
+        },
+        "aspect_ratio": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Aspect Ratio"
+        },
+        "uploaded_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Uploaded At"
+        },
+        "file_size_bytes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File Size Bytes"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        }
+      },
+      "required": [
+        "video_id"
+      ],
+      "title": "VideoIdentity",
+      "type": "object"
+    },
+    "VisualStyle": {
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/ColorStats"
+        },
+        "composition": {
+          "$ref": "#/$defs/CompositionStats"
+        },
+        "camera": {
+          "$ref": "#/$defs/CameraStats"
+        },
+        "visual_motif": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Visual Motif",
+          "type": "array"
+        },
+        "confidence": {
+          "default": "unknown",
+          "enum": [
+            "measured",
+            "heard",
+            "seen",
+            "inferred",
+            "unknown"
+          ],
+          "title": "Confidence",
+          "type": "string"
+        }
+      },
+      "title": "VisualStyle",
+      "type": "object"
+    },
+    "VoiceStats": {
+      "properties": {
+        "words_per_minute": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Words Per Minute"
+        },
+        "pause_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pause Count"
+        },
+        "avg_pause_sec": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Avg Pause Sec"
+        },
+        "loudness_lufs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Loudness Lufs"
+        },
+        "tone_description": {
+          "default": "",
+          "title": "Tone Description",
+          "type": "string"
+        },
+        "voice_type": {
+          "default": "",
+          "title": "Voice Type",
+          "type": "string"
+        }
+      },
+      "title": "VoiceStats",
+      "type": "object"
+    }
+  },
+  "description": "统一风格规范 —— 整个系统的数据契约。",
+  "properties": {
+    "schema_version": {
+      "default": "0.1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "video": {
+      "$ref": "#/$defs/VideoIdentity"
+    },
+    "content": {
+      "$ref": "#/$defs/ContentProfile"
+    },
+    "visual": {
+      "$ref": "#/$defs/VisualStyle"
+    },
+    "editing": {
+      "$ref": "#/$defs/EditingStyle"
+    },
+    "captions": {
+      "$ref": "#/$defs/CaptionStyle"
+    },
+    "audio": {
+      "$ref": "#/$defs/AudioStyle"
+    },
+    "narrative": {
+      "$ref": "#/$defs/NarrativeStyle"
+    },
+    "evidence": {
+      "$ref": "#/$defs/Evidence"
+    },
+    "meta": {
+      "$ref": "#/$defs/AnalyzerMeta"
+    }
+  },
+  "required": [
+    "video"
+  ],
+  "title": "StyleSpec",
+  "type": "object"
+}

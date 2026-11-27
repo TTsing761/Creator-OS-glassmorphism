@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>选题库 · ReelDistill</title>
+<link rel="stylesheet" href="/static/library.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">RD</span><span>选题库 <em>热门内容拆解与选题归纳</em></span></div>
+  <div class="actions">
+    <button class="btn" id="seedBtn">加载演示数据</button>
+    <button class="btn" onclick="window.close()">关闭</button>
+  </div>
+</header>
+
+<div class="page">
+  <div id="empty" class="empty">
+    <h2>还没有选题库</h2>
+    <p class="muted">导入你用 MediaCrawler / CreatorHub 导出的数据，或直接粘贴内容列表，AI 会拆解每条的选题、Hook 与可复制性，并归纳创作者画像。</p>
+    <div class="card" style="max-width:760px;margin:24px auto;text-align:left">
+      <div class="form-row">
+        <label>库名称<input id="libName" placeholder="例如：竞品选题库 · 知识赛道" value="演示选题库"></label>
+        <label>创作者（可选）<input id="libCreator" placeholder="留空则自动从数据推断"></label>
+      </div>
+      <div class="tabs" id="fmtTabs">
+        <button class="tab active" data-fmt="csv">CSV 粘贴</button>
+        <button class="tab" data-fmt="pasted">逐行文本</button>
+        <button class="tab" data-fmt="json">JSON 粘贴</button>
+      </div>
+      <textarea id="libContent" rows="10" placeholder="CSV 示例（支持中文表头）：&#10;标题,播放量,点赞,评论,标签&#10;上班上多了反而赚不到钱,1280000,96000,8000,知识分享,反常识"></textarea>
+      <div class="import-actions">
+        <label class="check"><input type="checkbox" id="useLlm"> 使用大模型分析（未配置则用规则版）</label>
+        <button class="btn primary" id="importBtn">导入并分析</button>
+      </div>
+      <p class="muted" style="margin-top:12px">数据只在你本机处理，不会主动访问任何平台。请只导入你有权分析的内容，遵守平台条款。</p>
+    </div>
+  </div>
+
+  <div id="dashboard" class="hidden">
+    <section class="hero">
+      <div><div class="eyebrow">TOPIC INTELLIGENCE</div><h1 id="libTitle">—</h1><p class="muted" id="libMeta"></p></div>
+      <span class="mode-badge" id="modeBadge"></span>
+    </section>
+
+    <nav class="section-nav">
+      <a href="#overview">总览</a><a href="#hooks">Hook 与选题</a><a href="#scatter">互动分布</a><a href="#viral">爆款对比</a><a href="#portrait">创作者画像</a>
+    </nav>
+
+    <section class="section" id="overview">
+      <div class="section-head"><span class="idx">01</span><h2>数据总览</h2><span class="line"></span></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="card"><h3>AI 选题建议</h3><ul id="suggestions"></ul></div>
+    </section>
+
+    <section class="section" id="hooks">
+      <div class="section-head"><span class="idx">02</span><h2>Hook 与选题分布</h2><span class="line"></span></div>
+      <div class="grid-2">
+        <div class="card"><h3>Hook 类型分布</h3><div id="hookChart"></div></div>
+        <div class="card"><h3>选题品类分布</h3><div id="topicChart"></div></div>
+      </div>
+    </section>
+
+    <section class="section" id="scatter">
+      <div class="section-head"><span class="idx">03</span><h2>互动表现分布</h2><span class="line"></span></div>
+      <div class="card"><h3>播放量 × 互动率 <span class="hint">气泡大小代表点赞数</span></h3><div id="scatterChart"></div></div>
+    </section>
+
+    <section class="section" id="viral">
+      <div class="section-head"><span class="idx">04</span><h2>爆款 vs 普通内容</h2><span class="line"></span></div>
+      <div class="card"><div id="comparison"></div></div>
+      <div class="card"><h3>互动 TOP 内容</h3><div id="topItems"></div></div>
+    </section>
+
+    <section class="section" id="portrait">
+      <div class="section-head"><span class="idx">05</span><h2>创作者画像</h2><span class="line"></span></div>
+      <div class="grid-2">
+        <div class="card"><h3 id="portraitName">画像</h3><div id="portraitBody"></div></div>
+        <div class="card"><h3>逐条分析明细</h3><div id="analysisList"></div></div>
+      </div>
+    </section>
+    <p class="disclaimer" id="disclaimer"></p>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<script src="/static/library.js"></script>
+</body>
+</html>

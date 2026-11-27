@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReelDistill Studio · 个人自媒体工作台</title>
+<link rel="stylesheet" href="/static/studio.css">
+</head>
+<body>
+<div class="window">
+
+  <!-- Title bar -->
+  <header class="titlebar">
+    <div class="title-left">
+      <div class="traffic"><i></i><i></i><i></i></div>
+      <div class="app-name"><span class="app-logo">RD</span><strong>ReelDistill Studio</strong><em>本地优先</em></div>
+    </div>
+    <div class="title-center"><span id="projectTitle">我的自媒体工作台</span><span class="saved-dot">●</span><span class="saved-text">已同步</span></div>
+    <div class="title-right">
+      <span class="api-status"><span class="dot" id="apiDot"></span><span id="apiText">检测中</span></span>
+      <button class="tb-btn" id="btnSettings">API 设置</button>
+      <button class="tb-btn primary" id="btnQuickStart">导入数据</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+
+    <!-- Left navigation -->
+    <aside class="sidebar">
+      <div class="side-section">
+        <div class="side-head">工作区 <button class="mini-btn" title="新建">+</button></div>
+        <nav class="nav-tree" id="navTree">
+          <button class="nav-item active" data-view="dashboard"><span class="ico ico-grid"></span>工作台</button>
+          <button class="nav-item" data-view="metrics"><span class="ico ico-chart"></span>流量数据</button>
+          <button class="nav-item" data-view="videos"><span class="ico ico-video"></span>视频分析</button>
+          <button class="nav-item" data-view="library"><span class="ico ico-bulb"></span>爆款选题库</button>
+        </nav>
+      </div>
+
+      <div class="side-section">
+        <div class="side-head">数据源 <button class="mini-btn" id="btnAddSource" title="导入">+</button></div>
+        <div class="source-list" id="sourceList">
+          <div class="source-item"><span class="src-badge dy">抖</span>抖音数据 <span class="src-count" id="cntDy">0</span></div>
+          <div class="source-item"><span class="src-badge xhs">红</span>小红书数据 <span class="src-count" id="cntXhs">0</span></div>
+          <div class="source-item"><span class="src-badge bili">B</span>哔哩哔哩 <span class="src-count" id="cntBili">0</span></div>
+          <div class="source-item"><span class="src-badge hot">火</span>爆款选题库 <span class="src-count" id="cntHot">0</span></div>
+        </div>
+      </div>
+
+      <div class="side-section">
+        <div class="side-head">快速操作</div>
+        <div class="quick-list">
+          <button class="quick-btn" id="qSeedMetrics">生成演示流量数据</button>
+          <button class="quick-btn" id="qSeedLibrary">生成演示选题库</button>
+          <button class="quick-btn" id="qImport">导入 CSV / JSON</button>
+        </div>
+      </div>
+
+      <div class="side-foot"><span class="dot green"></span>本地引擎运行中 <span class="version">v0.2</span></div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main">
+      <div class="main-head">
+        <div class="crumb"><span id="crumbRoot">工作区</span><span class="sep">/</span><strong id="crumbCurrent">工作台</strong></div>
+        <div class="head-tools" id="headTools"></div>
+      </div>
+
+      <div class="main-body" id="mainBody">
+
+        <!-- DASHBOARD -->
+        <section class="view active" id="view-dashboard">
+          <div class="welcome"><h1>工作台</h1><p>统一查看你的多平台内容表现与 AI 分析成果</p></div>
+          <div class="kpi-grid" id="dashKpis"></div>
+          <div class="two-col">
+            <div class="panel">
+              <div class="panel-head"><h3>平台流量概览</h3><button class="link-btn" data-goto="metrics">查看明细 →</button></div>
+              <div id="dashPlatforms" class="platform-rows"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>最近分析</h3><button class="link-btn" data-goto="videos">全部视频 →</button></div>
+              <div id="dashRecent" class="recent-list"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>工作流</h3><button class="link-btn" data-goto="library">选题库 →</button></div>
+            <div class="flow-steps">
+              <div class="flow-step"><span class="step-num">1</span><div><strong>导入数据</strong><p>平台导出 / 手动粘贴</p></div></div>
+              <span class="arrow">→</span>
+              <div class="flow-step"><span class="step-num">2</span><div><strong>AI 拆解</strong><p>选题 · Hook · 风格</p></div></div>
+              <span class="arrow">→</span>
+              <div class="flow-step"><span class="step-num">3</span><div><strong>生成报告</strong><p>可视化洞察</p></div></div>
+              <span class="arrow">→</span>
+              <div class="flow-step"><span class="step-num">4</span><div><strong>指导创作</strong><p>复用结构</p></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- METRICS -->
+        <section class="view" id="view-metrics">
+          <div class="welcome"><h1>流量数据</h1><p>抖音 · 小红书 · 哔哩哔哩 内容表现分析</p></div>
+          <div class="filter-bar">
+            <div class="tabs" id="platformTabs">
+              <button class="tab active" data-platform="all">全部</button>
+              <button class="tab" data-platform="抖音">抖音</button>
+              <button class="tab" data-platform="小红书">小红书</button>
+              <button class="tab" data-platform="B站">B站</button>
+            </div>
+            <div class="filter-right"><span id="metricsCount" class="muted"></span><button class="tb-btn" id="btnImportMetrics">导入数据</button></div>
+          </div>
+          <div class="kpi-grid compact" id="metricKpis"></div>
+          <div class="panel">
+            <div class="panel-head"><h3>内容表现</h3><span class="muted">点击行查看详情</span></div>
+            <div class="table-wrap"><table class="data-table" id="metricsTable"></table></div>
+          </div>
+        </section>
+
+        <!-- VIDEOS -->
+        <section class="view" id="view-videos">
+          <div class="welcome"><h1>视频分析</h1><p>上传视频，AI 拆解选题、内容结构与视频风格</p></div>
+          <div class="upload-strip" id="dropZone">
+            <div><strong>拖放视频到此处</strong> 或 <button class="link-btn" id="btnChooseFile">选择文件</button></div>
+            <p class="muted">MP4 / MOV / WebM · 分析完成后自动打开报告</p>
+            <input type="file" id="fileInput" accept="video/*" hidden>
+          </div>
+          <div class="filter-bar">
+            <div class="tabs"><button class="tab active">全部视频</button></div>
+            <div class="filter-right"><button class="tb-btn" id="btnSeedVideos">生成演示数据</button></div>
+          </div>
+          <div class="panel"><div class="table-wrap"><table class="data-table" id="videosTable"></table></div></div>
+        </section>
+
+        <!-- LIBRARY -->
+        <section class="view" id="view-library">
+          <div class="welcome"><h1>爆款选题库</h1><p>导入市面热门内容元数据，拆解选题策略与 Hook 模式</p></div>
+          <div class="filter-bar">
+            <div class="tabs" id="libraryTabs"><button class="tab active">全部选题库</button></div>
+            <div class="filter-right"><button class="tb-btn" id="btnSeedLibrary">生成演示选题库</button><button class="tb-btn primary" id="btnOpenLibrary">打开看板</button></div>
+          </div>
+          <div class="panel"><div class="table-wrap"><table class="data-table" id="libraryTable"></table></div></div>
+          <div class="panel"><div class="panel-head"><h3>使用说明</h3></div><p class="muted">本模块只分析你有权使用的数据，不主动访问任何平台。可用 MediaCrawler / CreatorHub 导出数据后粘贴导入。</p></div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="view" id="view-settings">
+          <div class="welcome"><h1>API 设置</h1><p>配置大模型接口（OpenAI 兼容协议）</p></div>
+          <div class="panel" style="max-width:720px">
+            <div class="form-row"><label>API Base URL<input id="llmBase" placeholder="https://api.deepseek.com/v1 或 http://127.0.0.1:11434/v1"></label></div>
+            <div class="form-row"><label>API Key<input id="llmKey" type="password" placeholder="本地模型可留空"></label></div>
+            <div class="form-row"><label>模型名<input id="llmModel" placeholder="deepseek-chat / deepseek-r1:7b"></label><label style="max-width:130px">超时(秒)<input id="llmTimeout" type="number" value="120"></label></div>
+            <div class="btn-row"><button class="tb-btn primary" id="btnSaveLlm">保存接口</button><button class="tb-btn" id="btnTestLlm">测试连接</button><button class="tb-btn" id="btnClearLlm">清除</button></div>
+            <pre class="test-output" id="llmOutput" style="display:none"></pre>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Bottom panel -->
+      <div class="bottom-panel" id="bottomPanel">
+        <div class="bottom-head">
+          <div class="bottom-tabs"><button class="btab active" data-btab="timeline">时间轴</button><button class="btab" data-btab="queue">任务队列</button><button class="btab" data-btab="logs">日志</button></div>
+          <div class="bottom-actions"><button class="mini-btn" id="btnCollapseBottom">收起</button></div>
+        </div>
+        <div class="bottom-body" id="bottomBody">
+          <div class="btab-view active" id="btab-timeline">
+            <div class="wave-toolbar"><span class="muted" id="timelineLabel">选择一条视频查看节奏时间轴</span><div class="zoom"><button class="mini-btn">−</button><input type="range" min="50" max="200" value="100" id="waveZoom"><button class="mini-btn">+</button></div></div>
+            <div class="wave-area" id="waveArea"><svg id="waveSvg" viewBox="0 0 1000 90" preserveAspectRatio="none"></svg></div>
+          </div>
+          <div class="btab-view" id="btab-queue"><div id="jobQueue" class="queue-list"></div></div>
+          <div class="btab-view" id="btab-logs"><div id="logList" class="log-list"></div></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right inspector -->
+    <aside class="inspector" id="inspector">
+      <div class="insp-head"><strong id="inspTitle">属性</strong><button class="mini-btn" id="btnCollapseInsp">×</button></div>
+      <div class="insp-body" id="inspBody">
+        <div class="insp-empty"><div class="empty-icon">◫</div><p>选择一条内容查看详情</p></div>
+      </div>
+    </aside>
+
+  </div>
+
+  <footer class="statusbar">
+    <span><span class="dot green"></span> 引擎就绪</span><span id="statusModels">分析器: mock / builtin</span><span id="statusLlm">大模型: 未配置</span><span class="spacer"></span><span>本地运行 · 数据不上传</span>
+  </footer>
+</div>
+<div id="toast" class="toast"></div>
+<script src="/static/studio.js"></script>
+</body>
+</html>

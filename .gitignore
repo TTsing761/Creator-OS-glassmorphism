@@ -1,0 +1,36 @@
+# Python environment
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Local binaries (ffmpeg/ffprobe) - fetched by scripts/setup_tools.py
+tools/bin/
+tools/dl/
+tools/*.zip
+
+# Runtime data, generated reports, uploads
+data/
+!data/.gitkeep
+
+# Local screenshots / scratch output
+_shots/
+
+# Demo media (large binaries)
+samples/*.mp4
+samples/*.mov
+samples/*.avi
+samples/*.webm
+
+# Secrets / local config
+.env
+*.pem
+*.key
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>视频深度分析报告 · ReelDistill</title>
+<link rel="stylesheet" href="/static/report.css">
+</head>
+<body>
+<div class="loading" id="loading"><div class="spinner"></div><p>AI 正在分析视频…</p><span id="loadingHint">首次生成可能需要几十秒</span></div>
+
+<div class="page hidden" id="page">
+  <header class="topbar">
+    <div class="brand"><span class="logo">RD</span><span>ReelDistill <em>深度分析报告</em></span></div>
+    <div class="actions">
+      <span class="mode-badge" id="modeBadge">规则版</span>
+      <button class="btn" id="regenBtn">重新生成</button>
+      <button class="btn" onclick="window.close()">关闭</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-main">
+      <div class="eyebrow">VIDEO INTELLIGENCE REPORT</div>
+      <h1 id="title">—</h1>
+      <p class="one-line" id="oneLine">—</p>
+      <div class="tags" id="tags"></div>
+      <div class="meta" id="meta"></div>
+    </div>
+    <div class="score-ring">
+      <svg viewBox="0 0 120 120">
+        <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+        <circle class="ring-fg" id="scoreRing" cx="60" cy="60" r="52"></circle>
+      </svg>
+      <div class="score-num"><strong id="scoreNum">0</strong><span>综合评分</span></div>
+    </div>
+  </section>
+
+  <nav class="section-nav">
+    <a href="#content">内容分析</a><a href="#editing">镜头剪辑</a><a href="#style">风格档案</a><a href="#verdict">AI 结论</a>
+  </nav>
+
+  <section class="section" id="content">
+    <div class="section-head"><span class="idx">01</span><h2>视频内容分析</h2><span class="line"></span></div>
+    <div class="grid-2">
+      <div class="card prose"><h3>选题解读</h3><p id="topicReading"></p></div>
+      <div class="card prose"><h3>核心信息</h3><p id="coreReading"></p></div>
+      <div class="card prose"><h3>结构评估</h3><p id="structureReading"></p></div>
+      <div class="card prose"><h3>受众匹配</h3><p id="audienceReading"></p></div>
+    </div>
+    <div class="card">
+      <h3>内容结构时间轴</h3>
+      <div class="timeline" id="timeline"></div>
+    </div>
+    <div class="card"><h3>关键洞察</h3><ul class="insights" id="insights"></ul></div>
+  </section>
+
+  <section class="section" id="editing">
+    <div class="section-head"><span class="idx">02</span><h2>镜头与剪辑分析</h2><span class="line"></span></div>
+    <div class="kpis" id="editingKpis"></div>
+    <div class="grid-2">
+      <div class="card chart-card">
+        <h3>节奏曲线 <span class="hint">每秒剪辑密度</span></h3>
+        <div class="chart" id="rhythmChart"></div>
+      </div>
+      <div class="card chart-card">
+        <h3>剪辑类型分布</h3>
+        <div class="chart" id="cutChart"></div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card prose"><h3>节奏评估</h3><p id="pacingReading"></p></div>
+      <div class="card prose"><h3>剪辑解读</h3><p id="cutReading"></p></div>
+      <div class="card prose"><h3>镜头语言</h3><p id="cameraReading"></p></div>
+      <div class="card prose"><h3>转场分析</h3><p id="transitionReading"></p></div>
+    </div>
+  </section>
+
+  <section class="section" id="style">
+    <div class="section-head"><span class="idx">03</span><h2>视频风格档案</h2><span class="line"></span></div>
+    <div class="grid-2">
+      <div class="card chart-card">
+        <h3>风格五维画像</h3>
+        <div class="chart radar-wrap" id="radarChart"></div>
+      </div>
+      <div class="card">
+        <h3>画面色调</h3>
+        <div class="palette" id="palette"></div>
+        <p class="prose-text" id="colorReading"></p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card prose"><h3>构图特征</h3><p id="compositionReading"></p></div>
+      <div class="card prose"><h3>字幕风格</h3><p id="captionReading"></p></div>
+      <div class="card prose"><h3>配乐与人声</h3><p id="audioReading"></p></div>
+      <div class="card prose"><h3>叙事语气</h3><p id="narrativeReading"></p></div>
+    </div>
+    <div class="card"><h3>风格标签</h3><div class="tags" id="styleTags"></div><p class="prose-text" id="styleSummary"></p></div>
+  </section>
+
+  <section class="section" id="verdict">
+    <div class="section-head"><span class="idx">04</span><h2>AI 综合结论</h2><span class="line"></span></div>
+    <div class="grid-2">
+      <div class="card verdict-card"><h3 class="good">做得好的地方</h3><ul id="strengths"></ul></div>
+      <div class="card verdict-card"><h3 class="warn">可以改进的地方</h3><ul id="improvements"></ul></div>
+    </div>
+    <p class="disclaimer" id="disclaimer"></p>
+  </section>
+</div>
+
+<script src="/static/report.js"></script>
+</body>
+</html>
