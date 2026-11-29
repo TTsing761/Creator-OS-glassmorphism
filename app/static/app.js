@@ -113,14 +113,15 @@ function render(){
 
   const sr=$('#statRow');
   if(sr) sr.innerHTML=`
-    <div class="stat-mini"><strong class="num">${items.length}</strong><span>COLLECTED</span></div>
-    <div class="stat-mini"><strong class="num">${num(totalViews)}</strong><span>VIEWS</span></div>
-    <div class="stat-mini"><strong class="num">${hot}</strong><span>HOT</span></div>
-    <div class="stat-mini"><strong class="num">${num(totalLikes)}</strong><span>LIKES</span></div>`;
+    <div class="stat-mini"><strong class="num">${items.length}</strong><span>已收录</span></div>
+    <div class="stat-mini"><strong class="num">${num(totalViews)}</strong><span>总播放</span></div>
+    <div class="stat-mini"><strong class="num">${hot}</strong><span>爆款</span></div>
+    <div class="stat-mini"><strong class="num">${num(totalLikes)}</strong><span>获赞</span></div>`;
 
   const isList=['metrics','videos','library'].includes(APP.tab);
   $('#filterBar').classList.toggle('hidden',!isList);
   $('#chips').classList.add('hidden');
+  $('#cardGrid').style.display='';
 
   if(APP.tab==='settings'){ renderSettings(); return; }
   if(APP.tab==='agent'){ renderAgents(); return; }
@@ -130,7 +131,7 @@ function render(){
   grid.className='cards';
   $('#emptyState').classList.add('hidden');
   if(!items.length){
-    grid.innerHTML='<p style="color:#9C9C9C;font-size:12px">没有匹配的内容。</p>';
+    grid.innerHTML='<p style="color:var(--ink-3);font-size:12px">没有匹配的内容。</p>';
     return;
   }
   grid.innerHTML=items.map((it,i)=>cardHTML(it,i)).join('');
@@ -161,41 +162,12 @@ function cardHTML(it,i){
 }
 
 // ---------- bento dashboard ----------
-function sparkline(values,w=70,h=20){
-  const v=values.filter(x=>x!=null);
-  if(v.length<2) return '';
-  const max=Math.max(...v), min=Math.min(...v), span=(max-min)||1;
-  const pts=v.map((x,i)=>`${((i/(v.length-1))*w).toFixed(1)},${(h-((x-min)/span)*(h-4)-2).toFixed(1)}`).join(' ');
-  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="width:${w}px;height:${h}px">
-    <polyline points="${pts}" fill="none" stroke="#E87555" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/></svg>`;
-}
-
 function aggOf(list){
   const views=list.reduce((a,e)=>a+(e.views||0),0);
   const inter=list.reduce((a,e)=>a+(e.likes||0)+(e.comments||0)+(e.shares||0)+(e.collects||0),0);
   const fans=list.reduce((a,e)=>a+(e.followers_gained||0),0);
   return {views,inter,fans,eng:views?inter/views*100:0,n:list.length};
 }
-
-function kpiCard(label,value,cur,prev,icSvg,note,spark){
-  let d=null;
-  if(prev!==undefined&&prev!==null&&prev>0) d=(cur-prev)/prev*100;
-  const dHtml=d==null?'':`<span class="kpi-delta ${d>=0?'up':'down'}">${d>=0?'▲':'▼'} ${Math.abs(d).toFixed(1)}%</span>`;
-  return `<section class="be be-kpi">
-    <div>
-      <div class="kpi-top"><span class="kpi-label">${label}</span><span class="kpi-ic">${icSvg}</span></div>
-      <div class="kpi-val num">${value}</div>
-    </div>
-    <div class="kpi-foot">${dHtml}${spark||''}<span class="kpi-note">${note}</span></div>
-  </section>`;
-}
-
-const IC={
-  play:'<svg viewBox="0 0 16 16"><path d="M5 3.5l7 4.5-7 4.5z"/></svg>',
-  heart:'<svg viewBox="0 0 16 16"><path d="M8 13s-5-3.2-5-6.2A2.8 2.8 0 0 1 8 5a2.8 2.8 0 0 1 5 1.8C13 9.8 8 13 8 13z"/></svg>',
-  users:'<svg viewBox="0 0 16 16"><circle cx="6" cy="6" r="2.3"/><path d="M2.5 12.5c.4-2 1.8-3 3.5-3s3.1 1 3.5 3"/><path d="M11 5.2a2 2 0 0 1 0 3.6"/></svg>',
-  add:'<svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>'
-};
 
 function renderWorkbench(){
   const grid=$('#cardGrid');
@@ -209,8 +181,7 @@ function renderWorkbench(){
   const dstr=`${now.getMonth()+1} 月 ${now.getDate()} 日`;
 
   const recent=list.filter(e=>e.publish_date&&(now-new Date(e.publish_date))<=7*day);
-  const prev=list.filter(e=>e.publish_date&&(now-new Date(e.publish_date))>7*day&&(now-new Date(e.publish_date))<=14*day);
-  const cur=aggOf(recent), old=aggOf(prev), all=aggOf(list);
+  const cur=aggOf(recent);
 
   const days=new Map();
   list.forEach(e=>{
@@ -219,7 +190,6 @@ function renderWorkbench(){
     days.set(d,row);
   });
   const dates=[...days.keys()].sort();
-  const last7=dates.slice(-7).map(d=>Object.values(days.get(d)).reduce((a,b)=>a+b,0));
 
   const plats={};
   list.forEach(e=>{
@@ -230,46 +200,54 @@ function renderWorkbench(){
     plats[k].n++;
   });
   const platTotal=Object.values(plats).reduce((a,x)=>a+x.v,0)||1;
-  const top=[...list].sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,5);
-  const vids=[...APP.videos].sort((a,b)=>String(b.generated_at||'').localeCompare(String(a.generated_at||''))).slice(0,2);
+  const top=[...list].sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,4);
+  const vids=[...APP.videos].sort((a,b)=>String(b.generated_at||'').localeCompare(String(a.generated_at||''))).slice(0,3);
   const goal=5, done=cur.n;
+  APP.trend={dates,days};
 
   grid.innerHTML=`
-    <section class="be be-hero">
-      <div>
-        <h2>${greet}，<br>今天也要好好创作</h2>
-        <p class="lead">${dstr} · 已收录 ${list.length} 条作品，${APP.videos.length} 条视频完成拆解</p>
-      </div>
-      <div class="hero-goal">
-        <div class="gl"><span>本周发布目标</span><b class="num">${done} / ${goal}</b></div>
-        <div class="bar"><i style="width:${Math.min(100,done/goal*100).toFixed(0)}%"></i></div>
-      </div>
-      <div class="hero-quick">
-        <button class="qb" data-go="videos"><i><svg viewBox="0 0 16 16"><rect x="2.5" y="4" width="11" height="8" rx="2.4"/><path d="M6.6 6.4l3.4 1.8-3.4 1.8z"/></svg></i>分析视频</button>
-        <button class="qb" data-go="metrics"><i><svg viewBox="0 0 16 16"><path d="M2.5 12l3.5-4 2.5 2.5L11 5l2.5 2.5"/><path d="M2.5 14h11"/></svg></i>流量数据</button>
-        <button class="qb" data-go="library"><i><svg viewBox="0 0 16 16"><path d="M8 2.6a4 4 0 0 0-2.4 7.2c.5.4.8 1 .8 1.6v.5h3.2v-.5c0-.6.3-1.2.8-1.6A4 4 0 0 0 8 2.6z"/><path d="M6.9 13.4h2.2"/></svg></i>选题库</button>
-        <button class="qb" data-go="agent"><i><svg viewBox="0 0 16 16"><path d="M8 2.4l1.3 3.4 3.5 1.2-3.5 1.3L8 11.6 6.7 8.3 3.2 7l3.5-1.2z"/></svg></i>Agent</button>
-      </div>
-    </section>
-
-    ${kpiCard('总播放',num(all.views),cur.views,old.views,IC.play,'近 7 天 vs 前 7 天',sparkline(last7))}
-    ${kpiCard('平均互动率',all.eng.toFixed(1)+'%',cur.eng,old.eng,IC.heart,'互动 / 播放')}
-    ${kpiCard('涨粉',(all.fans>=0?'+':'')+num(all.fans),cur.fans,old.fans,IC.users,'全周期累计')}
-    ${kpiCard('本周新增',done,cur.n,old.n,IC.add,'近 7 天发布')}
-
     <section class="be be-trend">
       <div class="be-head">
         <div><h3>播放趋势</h3><span class="sub">按平台拆分 · 缺数据处断线</span></div>
         <div class="range" id="beRange">
-          <button data-r="d" class="active">Daily</button><button data-r="w">Weekly</button>
+          <button data-r="d" class="${(APP.range||'d')==='d'?'active':''}">Daily</button><button data-r="w" class="${APP.range==='w'?'active':''}">Weekly</button>
         </div>
       </div>
       <div class="chart-wrap" id="beTrend"></div>
       <div class="legend" id="beLegend"></div>
     </section>
 
-    <section class="be be-chat">
-      <div class="chat-glow"></div>
+    <section class="be be-top">
+      <div class="be-head"><div><h3>热门内容</h3><span class="sub">近期表现最好的作品</span></div><span class="r">Top 4</span></div>
+      <div class="top-list">
+        ${top.length?top.map((e,i)=>`<div class="top-row"><span class="i num">${String(i+1).padStart(2,'0')}</span>
+          <span class="t">${esc(e.title||'未命名')}</span>
+          <span class="v num">${num(e.views)}<em class="m">${(engOf(e)||0).toFixed(1)}%</em></span></div>`).join('')
+        :'<p class="sub empty-note">还没有流量数据</p>'}
+      </div>
+    </section>
+
+    <section class="be be-recent">
+      <div class="be-head"><div><h3>最近分析</h3><span class="sub">最近拆解的视频风格</span></div><span class="r">${APP.videos.length} 条</span></div>
+      <div class="rec-list">
+        ${vids.length?vids.map((v,i)=>`<a class="rec-item tone-${i%3}" href="/report/${encodeURIComponent(v.video_id)}" target="_blank">
+          <span class="rec-art"><svg viewBox="0 0 32 32"><rect x="6" y="7" width="20" height="18" rx="5"/><path d="M13 12l7 4-7 4z"/></svg></span>
+          <span class="rec-txt"><strong>${esc(v.topic||v.filename||'未命名')}</strong>
+            <em>${v.analyzer==='builtin'?'实测':'模拟'} · ${Math.round(v.duration_sec||0)}s</em></span></a>`).join('')
+        : '<p class="sub empty-note">还没有分析过视频</p>'}
+      </div>
+    </section>
+
+    <section class="be be-donut">
+      <div class="be-head"><div><h3>平台占比</h3><span class="sub">各平台播放量构成</span></div><span class="r">按播放量</span></div>
+      <div class="platform-bars" id="bePlatforms"></div>
+    </section>
+
+    <aside class="be be-side">
+      <div class="side-summary">
+        <div><span class="side-kicker">${dstr}</span><h2>${greet}</h2><p>今天也要好好创作</p></div>
+        <span class="side-count"><b class="num">${list.length}</b> 条作品</span>
+      </div>
       <div class="chat-head">
         <span class="chat-pill"><svg viewBox="0 0 16 16"><path d="M8 2.6l1.2 3.2 3.3 1.1-3.3 1.2L8 11.3 6.8 8.1 3.5 6.9l3.3-1.1z"/></svg>AI 助手</span>
         <span class="chat-mode">${(APP.health&&APP.health.llm&&APP.health.llm.configured)?'模型已接入':'规则模式'}</span>
@@ -284,38 +262,22 @@ function renderWorkbench(){
         <input id="chatInput" placeholder="问问你的数据…" autocomplete="off">
         <button class="chat-send" type="submit" aria-label="发送"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5"/></svg></button>
       </form>
-    </section>
-
-    <section class="be be-donut">
-      <div class="be-head"><h3>平台占比</h3><span class="r">按播放量</span></div>
-      <div class="donut-wrap">
-        <div id="beDonut"></div>
-        <div class="donut-legend" id="beDonutLegend"></div>
+      <div class="side-bottom">
+        <div class="hero-goal">
+          <div class="gl"><span>本周发布目标</span><b class="num">${done} / ${goal}</b></div>
+          <div class="bar"><i style="width:${Math.min(100,done/goal*100).toFixed(0)}%"></i></div>
+        </div>
+        <div class="hero-quick">
+          <button class="qb" data-go="videos"><i><svg viewBox="0 0 16 16"><rect x="2.5" y="4" width="11" height="8" rx="2.4"/><path d="M6.6 6.4l3.4 1.8-3.4 1.8z"/></svg></i>分析视频</button>
+          <button class="qb" data-go="metrics"><i><svg viewBox="0 0 16 16"><path d="M2.5 12l3.5-4 2.5 2.5L11 5l2.5 2.5"/><path d="M2.5 14h11"/></svg></i>流量数据</button>
+          <button class="qb" data-go="library"><i><svg viewBox="0 0 16 16"><path d="M8 2.6a4 4 0 0 0-2.4 7.2c.5.4.8 1 .8 1.6v.5h3.2v-.5c0-.6.3-1.2.8-1.6A4 4 0 0 0 8 2.6z"/><path d="M6.9 13.4h2.2"/></svg></i>选题库</button>
+          <button class="qb" data-go="agent"><i><svg viewBox="0 0 16 16"><path d="M8 2.4l1.3 3.4 3.5 1.2-3.5 1.3L8 11.6 6.7 8.3 3.2 7l3.5-1.2z"/></svg></i>Agent</button>
+        </div>
       </div>
-    </section>
-
-    <section class="be be-top">
-      <div class="be-head"><h3>热门内容</h3><span class="r">Top 5</span></div>
-      <div class="top-list">
-        ${top.map((e,i)=>`<div class="top-row"><span class="i num">${i+1}</span>
-          <span class="t">${esc(e.title||'未命名')}</span>
-          <span class="v num">${num(e.views)}<em class="m">${(engOf(e)||0).toFixed(1)}%</em></span></div>`).join('')}
-      </div>
-    </section>
-
-    <section class="be be-recent">
-      <div class="be-head"><h3>最近分析</h3><span class="r">视频</span></div>
-      <div class="rec-list">
-        ${vids.length?vids.map(v=>`<a class="rec-item" href="/report/${encodeURIComponent(v.video_id)}" target="_blank">
-          <span class="rec-thumb"><svg viewBox="0 0 16 16"><rect x="2.8" y="4" width="10.4" height="8" rx="2"/><path d="M6.8 6.5l3 1.7-3 1.7z"/></svg></span>
-          <span class="rec-txt"><strong>${esc(v.topic||v.filename||'未命名')}</strong>
-            <em>${v.analyzer==='builtin'?'实测':'模拟'} · ${Math.round(v.duration_sec||0)}s</em></span></a>`).join('')
-        : '<p class="sub" style="font-size:11px;color:#9C9C9C">还没有分析过视频</p>'}
-      </div>
-    </section>`;
+    </aside>`;
 
   requestAnimationFrame(()=>drawTrend(dates,days,APP.range||'d'));
-  drawDonut(plats,platTotal);
+  drawPlatformBars(plats,platTotal);
   renderChat();
 
   grid.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>{
@@ -337,7 +299,7 @@ function renderWorkbench(){
 
 function drawTrend(dates,days,mode){
   const host=$('#beTrend'); if(!host) return;
-  if(dates.length<2){ host.innerHTML='<p class="sub" style="font-size:11px;color:#9C9C9C">数据点不足两个日期</p>';
+  if(dates.length<2){ host.innerHTML='<p class="sub" style="font-size:11px;color:var(--ink-3)">数据点不足两个日期</p>';
     $('#beLegend').innerHTML=''; return; }
 
   let labels=dates, series={};
@@ -357,8 +319,8 @@ function drawTrend(dates,days,mode){
   }
 
   const plats=[...new Set(APP.metrics.map(e=>e.platform))];
-  const colors={'抖音':'#292929','小红书':'#E87555','B站':'#8FA3B8'};
-  const data=plats.map(pl=>({name:pl,color:colors[pl]||'#9C9C9C',
+  const colors={'抖音':'#34433F','小红书':'#91A8A1','B站':'#B29E91'};
+  const data=plats.map(pl=>({name:pl,color:colors[pl]||'#7E8D88',
     values:labels.map(l=>series[l][pl]??null)}));
 
   const W=Math.max(360,Math.round(host.clientWidth||620)), H=Math.max(96,Math.round((host.clientHeight||190)-18));
@@ -367,48 +329,57 @@ function drawTrend(dates,days,mode){
   const x=i=>pad.l+(i/(labels.length-1))*(W-pad.l-pad.r);
   const y=v=>H-pad.b-(v/maxV)*(H-pad.t-pad.b);
 
-  const grid=[0,.5,1].map(f=>`<line x1="${pad.l}" y1="${y(maxV*f)}" x2="${W-pad.r}" y2="${y(maxV*f)}" stroke="#F0F0F0"/>
-    <text x="${pad.l-6}" y="${y(maxV*f)}" text-anchor="end" dominant-baseline="central" font-size="9" fill="#B8B8B8">${num(Math.round(maxV*f))}</text>`).join('');
+  const smoothPath=points=>{
+    if(points.length<3) return points.map((p,i)=>`${i?'L':'M'} ${p[0]} ${p[1]}`).join(' ');
+    let d=`M ${points[0][0]} ${points[0][1]}`;
+    for(let i=0;i<points.length-1;i++){
+      const p0=points[i-1]||points[i],p1=points[i],p2=points[i+1],p3=points[i+2]||p2;
+      const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6];
+      const c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];
+      d+=` C ${c1[0].toFixed(2)} ${c1[1].toFixed(2)}, ${c2[0].toFixed(2)} ${c2[1].toFixed(2)}, ${p2[0].toFixed(2)} ${p2[1].toFixed(2)}`;
+    }
+    return d;
+  };
 
-  const lines=data.map(sr=>{
+  const grid=[0,.5,1].map(f=>`<line x1="${pad.l}" y1="${y(maxV*f)}" x2="${W-pad.r}" y2="${y(maxV*f)}" stroke="#D9E1DE" stroke-opacity=".52"/>
+    <text x="${pad.l-6}" y="${y(maxV*f)}" text-anchor="end" dominant-baseline="central" font-size="9" fill="#7B8985">${num(Math.round(maxV*f))}</text>`).join('');
+
+  const lines=data.map((sr,srIndex)=>{
     const runs=[];let cur=[];
     sr.values.forEach((v,i)=>{if(v==null){if(cur.length)runs.push(cur);cur=[];}else cur.push(i);});
     if(cur.length)runs.push(cur);
-    return runs.map(run=>run.length===1
-      ? `<circle cx="${x(run[0])}" cy="${y(sr.values[run[0]])}" r="2.5" fill="${sr.color}"/>`
-      : `<polyline points="${run.map(i=>`${x(i)},${y(sr.values[i])}`).join(' ')}" fill="none" stroke="${sr.color}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`).join('')
-      + sr.values.map((v,i)=>v==null?'':`<circle cx="${x(i)}" cy="${y(v)}" r="2.4" fill="#fff" stroke="${sr.color}" stroke-width="1.6"><title>${esc(sr.name)} · ${labels[i]} · ${num(v)}</title></circle>`).join('');
+    return runs.map(run=>{
+      if(run.length===1) return `<circle cx="${x(run[0])}" cy="${y(sr.values[run[0]])}" r="2.5" fill="${sr.color}"/>`;
+      const points=run.map(i=>[x(i),y(sr.values[i])]);
+      const path=smoothPath(points);
+      const area=srIndex===0?`<path d="${path} L ${points.at(-1)[0]} ${H-pad.b} L ${points[0][0]} ${H-pad.b} Z" fill="url(#trendFill)" stroke="none"/>`:'';
+      return area+`<path d="${path}" fill="none" stroke="${sr.color}" stroke-width="1.7" stroke-linecap="round"/>`;
+    }).join('')+sr.values.map((v,i)=>v==null?'':`<circle cx="${x(i)}" cy="${y(v)}" r="1.9" fill="#EDF3F0" stroke="${sr.color}" stroke-width="1.3"><title>${esc(sr.name)} · ${labels[i]} · ${num(v)}</title></circle>`).join('');
   }).join('');
 
   const step=Math.max(1,Math.ceil(labels.length/6));
   const xs=labels.map((d,i)=>{
-    if(!(i%step===0||i===labels.length-1)) return '';
+    if(!(i%step===0||i===labels.length-1)||(i!==0&&i!==labels.length-1&&labels.length-1-i<step)) return '';
     const anchor=i===0?'start':(i===labels.length-1?'end':'middle');
-    return `<text x="${x(i)}" y="${H-4}" text-anchor="${anchor}" font-size="9" fill="#B8B8B8">${d.slice(5)}</text>`;
+    return `<text x="${x(i)}" y="${H-4}" text-anchor="${anchor}" font-size="9" fill="#7B8985">${d.slice(5)}</text>`;
   }).join('');
 
-  host.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px">${grid}${lines}${xs}</svg>`;
+  host.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px">
+    <defs><linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#738E86" stop-opacity=".25"/><stop offset="1" stop-color="#738E86" stop-opacity="0"/></linearGradient></defs>
+    ${grid}${lines}${xs}</svg>`;
   $('#beLegend').innerHTML=data.map(sr=>`<span><i style="background:${sr.color}"></i>${esc(sr.name)}</span>`).join('');
 }
 
-function drawDonut(plats,total){
-  const host=$('#beDonut'); if(!host) return;
+function drawPlatformBars(plats,total){
+  const host=$('#bePlatforms'); if(!host) return;
   const entries=Object.entries(plats).sort((a,b)=>b[1].v-a[1].v);
-  const colors=['#292929','#E87555','#8FA3B8','#C9A227'];
-  const R=42, C=2*Math.PI*R;
-  let offset=0;
-  const segs=entries.map(([pl,d],i)=>{
-    const frac=d.v/total, len=frac*C, dash=`${len} ${C-len}`;
-    const el=`<circle cx="59" cy="59" r="${R}" fill="none" stroke="${colors[i%colors.length]}"
-      stroke-width="14" stroke-dasharray="${dash}" stroke-dashoffset="${-offset}"
-      transform="rotate(-90 59 59)"><title>${esc(pl)} · ${num(d.v)}</title></circle>`;
-    offset+=len; return el;
-  }).join('');
-  host.innerHTML=`<svg viewBox="0 0 118 118" style="width:118px;height:118px">
-    <circle cx="59" cy="59" r="${R}" fill="none" stroke="#F4F4F3" stroke-width="14"/>${segs}</svg>`;
-  $('#beDonutLegend').innerHTML=entries.map(([pl,d],i)=>
-    `<div class="dl-row"><i style="background:${colors[i%colors.length]}"></i>${esc(pl)}
-      <b>${(d.v/total*100).toFixed(0)}%</b></div>`).join('');
+  const colors=['#3E4B48','#879E98','#A7B5B0','#B99A91'];
+  host.innerHTML=entries.length?entries.map(([pl,d],i)=>{
+    const pct=d.v/total*100;
+    return `<div class="platform-row"><div class="platform-meta"><span>${esc(pl)}</span><b class="num">${pct.toFixed(0)}%</b></div>
+      <div class="platform-track"><i style="width:${pct.toFixed(1)}%;background:${colors[i%colors.length]}"></i></div>
+      <div class="platform-sub"><span>${d.n} 条作品</span><span class="num">${num(d.v)} 播放</span></div></div>`;
+  }).join(''):'<p class="sub empty-note">还没有平台数据</p>';
 }
 
 // ---------- AI chat (rule mode, local data only) ----------
@@ -444,13 +415,13 @@ function chatReply(q){
 
   if(/本周|近 ?7|这周/.test(q)){
     return `近 7 天：${cur.n} 条作品，播放 <b class="num">${num(cur.views)}</b>，互动率 <b class="num">${cur.eng.toFixed(1)}%</b>，涨粉 <b class="num">+${num(cur.fans)}</b>。<br>
-      <span style="color:#9C9C9C">依据：${cur.n} 条本地记录。</span>`;
+      <span style="color:var(--ink-3)">依据：${cur.n} 条本地记录。</span>`;
   }
   if(/最好|最火|爆款|最高/.test(q)){
     const t=[...list].sort((a,b)=>(b.views||0)-(a.views||0))[0];
     return `播放最高的是「${esc(t.title||'未命名')}」：<b class="num">${num(t.views)}</b> 播放，
       互动率 <b class="num">${(engOf(t)||0).toFixed(1)}%</b>（${esc(t.platform)}）。
-      <br><span style="color:#9C9C9C">依据：单条记录，未做跨平台口径换算。</span>`;
+      <br><span style="color:var(--ink-3)">依据：单条记录，未做跨平台口径换算。</span>`;
   }
   if(/平台|对比/.test(q)){
     const byP={};
@@ -461,11 +432,11 @@ function chatReply(q){
       return `<div class="kv"><span>${esc(pl)} · ${d.n} 条</span><b>${r.toFixed(1)}%</b></div>`;
     }).join('');
     return `各平台互动率（互动/播放）：${rows}
-      <span style="color:#9C9C9C;display:block;margin-top:4px">口径不同，只做平台内比较。</span>`;
+      <span style="color:var(--ink-3);display:block;margin-top:4px">口径不同，只做平台内比较。</span>`;
   }
   if(/选题|方向/.test(q)){
     return `选题建议在「选题」和「Agent → 选题 Agent」里，会用 Hook 分布推导可复制方向。<br>
-      <span style="color:#9C9C9C">我这边不做无数据的猜测。</span>`;
+      <span style="color:var(--ink-3)">我这边不做无数据的猜测。</span>`;
   }
   if(/视频|分析/.test(q)){
     return APP.videos.length
@@ -473,7 +444,7 @@ function chatReply(q){
       : '还没有分析过视频。上传一条后我会读出切镜、节奏和主色板。';
   }
   return `我能回答：本周表现 · 最好的一条 · 平台对比 · 选题方向 · 视频分析<br>
-    <span style="color:#9C9C9C">当前是规则模式（未接入大模型），答案由本地数据直接算出。</span>`;
+    <span style="color:var(--ink-3)">当前是规则模式（未接入大模型），答案由本地数据直接算出。</span>`;
 }
 
 // ---------- agents ----------
@@ -483,7 +454,7 @@ const AGENTS=[
   {id:'video',name:'视频分析 Agent',desc:'拆解最近一条视频的节奏、镜头与视觉风格',src:'视频实测结果'},
 ];
 
-function agentHint(t){ return `<p class="sub" style="font-size:11px;color:#9C9C9C">${esc(t)}</p>`; }
+function agentHint(t){ return `<p class="sub" style="font-size:11px;color:var(--ink-3)">${esc(t)}</p>`; }
 
 function renderAgents(){
   const grid=$('#cardGrid');
@@ -729,5 +700,13 @@ function renderSettings(){
   };
   $('#sTest').onclick=async()=>{try{$('#sOut').textContent=JSON.stringify(await api('/api/llm/test'),null,2)}catch(e){$('#sOut').textContent='失败：'+e.message}};
 }
+
+let resizeTimer;
+window.addEventListener('resize',()=>{
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(()=>{
+    if(APP.tab==='dashboard'&&APP.trend) drawTrend(APP.trend.dates,APP.trend.days,APP.range||'d');
+  },160);
+});
 
 boot();
